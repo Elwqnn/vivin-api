@@ -1,10 +1,10 @@
-package handler
+package handlers
 
 import (
-	"vivin-api/internal/handler/dto"
-	"vivin-api/internal/handler/response"
-	"vivin-api/internal/repository"
-	"vivin-api/internal/service"
+	"vivin-api/internal/user/handlers/dto"
+	"vivin-api/internal/user/repositories"
+	"vivin-api/internal/user/services"
+	"vivin-api/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"

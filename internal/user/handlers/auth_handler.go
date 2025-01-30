@@ -1,13 +1,13 @@
-package handler
+package handlers
 
 import (
 	"time"
-	"vivin-api/internal/config"
-	"vivin-api/internal/handler/dto"
-	"vivin-api/internal/handler/response"
-	"vivin-api/internal/model"
-	"vivin-api/internal/repository"
-	"vivin-api/internal/service"
+	"vivin-api/internal/user/handlers/dto"
+	"vivin-api/internal/user/repositories"
+	"vivin-api/internal/user/services"
+	"vivin-api/pkg/config"
+	"vivin-api/pkg/models"
+	"vivin-api/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/session"
@@ -42,7 +42,7 @@ func InitAuthHandler(cfg *config.Config, db *gorm.DB) *AuthHandler {
 func (h *AuthHandler) Register(c *fiber.Ctx) error {
 	req := c.Locals("payload").(*dto.RegisterRequest)
 
-	user := &model.User{
+	user := &models.User{
 		Name:  req.Name,
 		Email: req.Email,
 	}

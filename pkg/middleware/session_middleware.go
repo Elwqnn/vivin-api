@@ -2,7 +2,7 @@ package middleware
 
 import (
 	"time"
-	"vivin-api/internal/handler/response"
+	"vivin-api/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/session"

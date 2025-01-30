@@ -1,15 +1,18 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"time"
-	"vivin-api/internal/config"
-	"vivin-api/internal/database"
-	"vivin-api/internal/handler/response"
-	"vivin-api/internal/routes"
+	"vivin-api/internal/organization"
+	"vivin-api/internal/user"
+	"vivin-api/pkg/config"
+	"vivin-api/pkg/database"
 	"vivin-api/pkg/middleware"
+	"vivin-api/pkg/response"
 
 	"github.com/goccy/go-json"
 	"github.com/gofiber/fiber/v2"
@@ -18,16 +21,14 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
+	"gorm.io/gorm"
 )
 
 func main() {
+	// Load config from .env file
 	cfg := config.LoadConfig()
 
-	store := config.SetupSessionStore()
-	if store == nil {
-		log.Fatal("Failed to setup session store")
-	}
-
+	// Connect to database
 	db, err := database.ConnectDB(cfg)
 	if err != nil {
 		log.Fatal(err)
@@ -41,6 +42,40 @@ func main() {
 	})
 
 	// Middlewares
+	setupMiddlewares(app)
+
+	// Routes
+	setupRoutes(app, cfg, db)
+
+	// Graceful shutdown
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, os.Interrupt)
+
+	go func() {
+		<-c
+		log.Println("Gracefully shutting down...")
+		_ = app.Shutdown()
+	}()
+
+	// Start server
+	log.Fatal(app.Listen(":" + cfg.Port))
+}
+
+// setupRoutes initializes all routes for the application
+func setupRoutes(app *fiber.App, cfg *config.Config, db *gorm.DB) {
+	api := app.Group(fmt.Sprintf("/api/%s", strings.ToLower(cfg.Env)))
+
+	api.Get("/health", func(c *fiber.Ctx) error {
+		return c.SendString("OK")
+	})
+
+	user.RegisterAuthRoutes(api, cfg, db)
+	user.RegisterUserRoutes(api, cfg, db)
+	organization.RegisterOrganizationRoutes(api, cfg, db)
+}
+
+// setupMiddlewares initializes all mandatory middlewares for the application
+func setupMiddlewares(app *fiber.App) {
 	app.Use(cors.New(cors.Config{
 		AllowOrigins:     "http://localhost:3000",
 		AllowMethods:     "GET,POST,PUT,DELETE,PATCH,OPTIONS",
@@ -57,25 +92,15 @@ func main() {
 		Expiration:        30 * time.Second,
 		LimiterMiddleware: limiter.SlidingWindow{},
 	}))
+
+	store := config.SetupSessionStore()
+	if store == nil {
+		log.Fatal("Failed to setup session store")
+	}
 	app.Use(middleware.HandleSession(store))
-
-	// Routes
-	routes.SetupRoutes(app, cfg, db)
-
-	// Graceful shutdown
-	c := make(chan os.Signal, 1)
-	signal.Notify(c, os.Interrupt)
-
-	go func() {
-		<-c
-		log.Println("Gracefully shutting down...")
-		_ = app.Shutdown()
-	}()
-
-	// Start server
-	log.Fatal(app.Listen(":" + cfg.Port))
 }
 
+// customErrorHandler allows for a standardized error response
 func customErrorHandler(c *fiber.Ctx, err error) error {
 	// Get status code
 	code := fiber.StatusInternalServerError

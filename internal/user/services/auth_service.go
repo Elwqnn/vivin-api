@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"vivin-api/internal/config"
-	"vivin-api/internal/model"
-	"vivin-api/internal/repository"
+	"vivin-api/internal/user/repositories"
+	"vivin-api/pkg/config"
+	"vivin-api/pkg/models"
 	"vivin-api/pkg/utils"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -20,11 +20,11 @@ var (
 )
 
 type AuthService interface {
-	Register(ctx context.Context, user *model.User, password string) error
+	Register(ctx context.Context, user *models.User, password string) error
 	Login(ctx context.Context, email, password string) (string, error)
 	ValidateToken(token string) (*jwt.Token, error)
 	GetOAuthRedirectURL(provider string) (string, error)
-	HandleOAuthCallback(ctx context.Context, provider, code, state string) (string, *model.User, error)
+	HandleOAuthCallback(ctx context.Context, provider, code, state string) (string, *models.User, error)
 }
 
 type authService struct {
@@ -47,16 +47,16 @@ func NewAuthService(
 	}
 }
 
-func (s *authService) Register(ctx context.Context, user *model.User, password string) error {
+func (s *authService) Register(ctx context.Context, user *models.User, password string) error {
 	hashedPassword, err := utils.HashPassword(password)
 	if err != nil {
 		return err
 	}
-	account := &model.Account{
+	account := &models.Account{
 		Type:     "credentials",
 		Password: hashedPassword,
 	}
-	user.Accounts = []model.Account{*account}
+	user.Accounts = []models.Account{*account}
 	return s.userRepo.Create(ctx, user)
 }
 
@@ -67,7 +67,7 @@ func (s *authService) Login(ctx context.Context, email, password string) (string
 	}
 
 	// Find credentials account
-	var credAccount model.Account
+	var credAccount models.Account
 	for _, acc := range user.Accounts {
 		if acc.Type == "credentials" {
 			credAccount = acc
@@ -115,7 +115,7 @@ func (s *authService) GetOAuthRedirectURL(provider string) (string, error) {
 	return config.AuthCodeURL(state), nil
 }
 
-func (s *authService) HandleOAuthCallback(ctx context.Context, provider, code, state string) (string, *model.User, error) {
+func (s *authService) HandleOAuthCallback(ctx context.Context, provider, code, state string) (string, *models.User, error) {
 	if code == "" {
 		return "", nil, fmt.Errorf("authorization code is missing")
 	}
@@ -201,7 +201,7 @@ func (s *authService) getUserInfo(ctx context.Context, provider, accessToken str
 	}
 }
 
-func (s *authService) findOrCreateUser(ctx context.Context, userInfo *utils.UserInfo, provider string) (*model.User, error) {
+func (s *authService) findOrCreateUser(ctx context.Context, userInfo *utils.UserInfo, provider string) (*models.User, error) {
 	// First try to find existing account by provider ID
 	existingAccount, err := s.accountRepo.FindByProviderID(ctx, provider, fmt.Sprint(userInfo.ID))
 	if err == nil {
@@ -221,7 +221,7 @@ func (s *authService) findOrCreateUser(ctx context.Context, userInfo *utils.User
 		}
 
 		// Create new OAuth account
-		account := &model.Account{
+		account := &models.Account{
 			UserID:            existingUser.ID,
 			Type:              "oauth",
 			Provider:          provider,
@@ -239,7 +239,7 @@ func (s *authService) findOrCreateUser(ctx context.Context, userInfo *utils.User
 	}
 
 	// Create new user and account
-	user := &model.User{
+	user := &models.User{
 		Name:  userInfo.Name,
 		Email: userInfo.Email,
 		Image: userInfo.Image,
@@ -252,7 +252,7 @@ func (s *authService) findOrCreateUser(ctx context.Context, userInfo *utils.User
 	}
 
 	// Create OAuth account
-	account := &model.Account{
+	account := &models.Account{
 		UserID:            user.ID,
 		Type:              "oauth",
 		Provider:          provider,

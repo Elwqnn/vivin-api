@@ -2,8 +2,8 @@ package database
 
 import (
 	"fmt"
-	"vivin-api/internal/config"
-	"vivin-api/internal/model"
+	"vivin-api/pkg/config"
+	"vivin-api/pkg/models"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -32,7 +32,7 @@ func ConnectDB(cfg *config.Config) (*gorm.DB, error) {
 
 func runMigrations(db *gorm.DB) error {
 	return db.AutoMigrate(
-		&model.User{},
-		&model.Account{},
+		&models.User{},
+		&models.Account{},
 	)
 }

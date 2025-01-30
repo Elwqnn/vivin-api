@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"vivin-api/internal/model"
+	"vivin-api/pkg/models"
 )
 
 type RegisterRequest struct {
@@ -22,6 +22,6 @@ type UpdateUserRequest struct {
 }
 
 type AuthResponse struct {
-	Token string     `json:"token"`
-	User  model.User `json:"user"`
+	Token string      `json:"token"`
+	User  models.User `json:"user"`
 }
