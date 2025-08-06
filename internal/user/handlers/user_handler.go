@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"vivin-api/internal/user/handlers/dto"
 	"vivin-api/internal/user/repositories"
 	"vivin-api/internal/user/services"
@@ -28,15 +29,21 @@ func InitUserHandler(db *gorm.DB) *UserHandler {
 }
 
 func (h *UserHandler) GetMe(c *fiber.Ctx) error {
+	log.Println("GetMe")
 	userID := c.Locals("user_id")
+
+	log.Println("User ID: ", userID)
 
 	userIDToString, err := uuid.Parse(userID.(string))
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "Invalid user ID format")
 	}
 
+	log.Println("User ID to string: ", userIDToString)
+
 	user, err := h.userService.GetByID(c.Context(), userIDToString)
 	if err != nil {
+		log.Println("Error: ", err)
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
 

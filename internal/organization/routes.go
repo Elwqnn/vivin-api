@@ -29,5 +29,8 @@ func RegisterOrganizationRoutes(api fiber.Router, cfg *config.Config, db *gorm.D
 		// Member management
 		orgs.Post("/:id/users/:userId", orgHandler.AddUser)
 		orgs.Delete("/:id/users/:userId", orgHandler.RemoveUser)
+
+		// Verification
+		orgs.Post("/:id/verify", middleware.RequireRole("admin"), orgHandler.Verify)
 	}
 }

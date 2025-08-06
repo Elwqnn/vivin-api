@@ -18,6 +18,7 @@ type OrganizationService interface {
 	Delete(ctx context.Context, id uuid.UUID) error
 	AddUser(ctx context.Context, orgID uuid.UUID, userID uuid.UUID) error
 	RemoveUser(ctx context.Context, orgID uuid.UUID, userID uuid.UUID) error
+	Verify(ctx context.Context, id uuid.UUID) error
 }
 
 type organizationService struct {
@@ -28,7 +29,6 @@ func NewOrganizationService(orgRepo repository.OrganizationRepository) Organizat
 	return &organizationService{orgRepo: orgRepo}
 }
 
-// Implement methods...
 func (s *organizationService) Create(ctx context.Context, org *models.Organization) error {
 	return s.orgRepo.Create(ctx, org)
 }
@@ -62,4 +62,8 @@ func (s *organizationService) AddUser(ctx context.Context, orgID uuid.UUID, user
 
 func (s *organizationService) RemoveUser(ctx context.Context, orgID uuid.UUID, userID uuid.UUID) error {
 	return s.orgRepo.RemoveUser(ctx, orgID, userID)
+}
+
+func (s *organizationService) Verify(ctx context.Context, id uuid.UUID) error {
+	return s.orgRepo.Verify(ctx, id)
 }

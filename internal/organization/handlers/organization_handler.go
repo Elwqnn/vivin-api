@@ -166,3 +166,17 @@ func (h *OrganizationHandler) RemoveUser(c *fiber.Ctx) error {
 
 	return response.Success(c, nil)
 }
+
+func (h *OrganizationHandler) Verify(c *fiber.Ctx) error {
+	orgID := c.Params("id")
+	orgIDParsed, err := uuid.Parse(orgID)
+	if err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "Invalid organization ID")
+	}
+
+	if err := h.orgService.Verify(c.Context(), orgIDParsed); err != nil {
+		return response.Error(c, fiber.StatusInternalServerError, err.Error())
+	}
+
+	return response.Success(c, nil)
+}

@@ -18,6 +18,7 @@ type OrganizationRepository interface {
 	Delete(ctx context.Context, id uuid.UUID) error
 	AddUser(ctx context.Context, orgID uuid.UUID, userID uuid.UUID) error
 	RemoveUser(ctx context.Context, orgID uuid.UUID, userID uuid.UUID) error
+	Verify(ctx context.Context, id uuid.UUID) error
 }
 
 type organizationRepository struct {
@@ -101,4 +102,11 @@ func (r *organizationRepository) RemoveUser(ctx context.Context, orgID uuid.UUID
 		Model(&org).
 		Association("Users").
 		Delete(&user)
+}
+
+func (r *organizationRepository) Verify(ctx context.Context, id uuid.UUID) error {
+	return r.db.WithContext(ctx).
+		Model(&models.Organization{}).
+		Where("id = ?", id).
+		Update("verified", true).Error
 }

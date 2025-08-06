@@ -19,7 +19,6 @@ type AccountRepository interface {
 type accountRepository struct {
 	db *gorm.DB
 }
-
 func NewAccountRepository(db *gorm.DB) AccountRepository {
 	return &accountRepository{db: db}
 }

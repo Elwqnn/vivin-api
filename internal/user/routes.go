@@ -13,6 +13,7 @@ import (
 func RegisterUserRoutes(api fiber.Router, cfg *config.Config, db *gorm.DB) {
 	userHandler := handlers.InitUserHandler(db)
 
+	// does middleware on api group apply to all routes in the group? (cuz its not a pointer)
 	api.Use(middleware.RequireJWT(cfg.JWTSecret))
 	api.Use(middleware.RequireRole("user", "admin"))
 
